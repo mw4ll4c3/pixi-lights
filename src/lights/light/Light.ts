@@ -1,14 +1,45 @@
-import { Geometry, Renderer, BLEND_MODES, DRAW_MODES } from 'pixi.js';
-import { Layer } from '@pixi/layers';
-import { Mesh } from '@pixi/mesh';
+import { Renderer, Mesh, MeshGeometry } from 'pixi.js';
 import { LayerFinder, lightGroup } from '../../LayerFinder';
 import { LightShader } from './LightShader';
 import { ViewportQuad } from './ViewportQuad';
+import type { ColorSource, MeshOptions } from 'pixi.js';
+
+/**
+ * Options for creating a Light instance.
+ */
+export interface LightOptions extends Omit<MeshOptions, 'geometry'> {
+    /**
+     * The color to use for the light.
+     * @default 0x4d4d59
+     */
+    color?: ColorSource;
+
+    /**
+     * The brightness of the light.
+     * @default 0.8
+     */
+    brightness?: number;
+
+    /**
+     * The falloff attenuation coefficients.
+     * @default [0.75, 3, 20]
+     */
+    falloff?: ArrayLike<number>;
+
+    /**
+     * The height of the light from the viewport.
+     * @default 0.075
+     */
+    lightHeight?: number;
+
+    /** Array of vertex positions as x,y pairs. Each vertex is 2 floats - x, y */
+    vertices?: Float32Array,
+    /** Array of indices defining triangles. Each triangle is 3 indices into the vertices array. */
+    indices?: Uint32Array,
+}
 
 /**
  * Base light class.
- * @extends PIXI.Mesh
- * @memberof PIXI.lights
  */
 export class Light extends Mesh
 {
@@ -21,50 +52,40 @@ export class Light extends Mesh
     /** Use Viewport Quad */
     readonly useViewportQuad: boolean;
 
-    /**
-     * @param {number} [color=0xFFFFFF] - The color of the light.
-     * @param {number} [brightness=1] - The brightness of the light, in range [0, 1].
-     * @param {PIXI.lights.LightShader} [material] -
-     * @param {Float32Array} [vertices] -
-     * @param {Uint16Array} [indices] -
-     */
-    constructor(color = 0x4d4d59, brightness = 0.8, material: LightShader,
-        vertices? : Float32Array, indices?: Uint16Array)
+    constructor(options: LightOptions)
     {
-        super(!vertices ? ViewportQuad._instance : new Geometry()
-            .addAttribute('aVertexPosition', vertices).addIndex(indices), material);
+        const {
+            color = 0x4d4d59,
+            brightness = 0.8,
+            falloff = [0.75, 3, 20],
+            lightHeight = 0.075,
+            vertices,
+            indices,
+            shader,
+        } = options;
 
-        this.blendMode = BLEND_MODES.ADD;
         const useViewportQuad = !vertices;
+        const topology = useViewportQuad ? 'triangle-strip' : 'triangle-list';
 
-        this.drawMode = useViewportQuad ? DRAW_MODES.TRIANGLE_STRIP : DRAW_MODES.TRIANGLES;
+        const geometry = new MeshGeometry({
+            positions: vertices,
+            indices,
+            topology
+        });
 
-        /**
-         * The height of the light from the viewport.
-         *
-         * @default 0.075
-         */
-        this.lightHeight = 0.075;
+        // TODO accept shader from derived classes
+        super({
+            geometry,
+            shader
+        });
 
-        /**
-         * The falloff attenuation coeficients.
-         *
-         * @member {number[]}
-         * @default [0.75, 3, 20]
-         */
-        this.falloff = [0.75, 3, 20];
-
-        /**
-         * By default the light uses a viewport sized quad as the mesh.
-         *
-         * @member {boolean}
-         */
+        this.state.blendMode = 'add';
         this.useViewportQuad = useViewportQuad;
 
-        // color and brightness are exposed through setters
-        this.tint = color ?? 0x4d4d59;
+        this.tint = color;
         this.brightness = brightness;
-        this.parentGroup = lightGroup;
+        this.falloff = falloff;
+        this.lightHeight = lightHeight;
     }
 
     /**
@@ -79,6 +100,7 @@ export class Light extends Mesh
         this.tint = val;
     }
 
+    // TODO after shader is rewritten
     /**
      * Falloff
      * @member {number[]}
@@ -95,12 +117,7 @@ export class Light extends Mesh
         this.material.uniforms.uLightFalloff[2] = value[2];
     }
 
-    /**
-     * Last layer
-     * @type {PIXI.layers.Layer}
-     */
-    lastLayer: Layer | null = null;
-
+    // TODO after shader is rewritten
     /**
      * Sync Shader
      * @param {PIXI.Renderer} renderer - Renderer
@@ -121,6 +138,7 @@ export class Light extends Mesh
         uniforms.uBrightness = this.brightness;
     }
 
+    // TODO obviously
     _renderDefault(renderer: Renderer): void
     {
         if (!this._activeParentLayer)
