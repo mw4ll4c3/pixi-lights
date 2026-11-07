@@ -1,39 +1,55 @@
 import { Light } from '../light/Light';
-import { Circle, DRAW_MODES } from 'pixi.js';
+import { Circle } from 'pixi.js';
 import { getCircleMesh } from '../../mixins/Circle';
-import { PointLightShader } from './PointLightShader';
+import type { LightOptions } from '../light/Light';
 
 /**
- * @memberof PIXI.lights
+ * Options for creating a PointLight instance.
+ */
+export interface PointLightOptions extends Omit<
+    LightOptions,
+    'lightHeight' | 'vertices' | 'indices'
+> {
+    /**
+     * The radius of the light.
+     * @default Infinity
+     */
+    radius?: number;
+}
+
+/**
+ * Point light: lights pixels directionally from its own position.
+ * Drawn using a full-screen quad, unless a radius is specified.
  */
 export class PointLight extends Light
 {
-    /**
-     * @param {number} [color=0xFFFFFF] - The color of the light.
-     * @param {number} [brightness=1] - The intensity of the light.
-     * @param {number} [radius=Infinity] - The distance the light reaches. You will likely need
-     *  to change the falloff of the light as well if you change this value. Infinity will
-     *  use the entire viewport as the drawing surface.
-     */
-    constructor(color = 0xFFFFFF, brightness = 1, radius = Infinity)
+
+    constructor(options: PointLightOptions)
     {
-        if (radius !== Infinity)
-        {
+        const {
+            radius = Infinity,
+            ...rest
+        } = options;
+        // TODO shader rewrite
+
+        const hasRadius = (radius !== Infinity);
+
+        if (hasRadius) {
             const shape = new Circle(0, 0, radius);
             const { vertices, indices } = getCircleMesh(shape);
-
-            super(color, brightness, new PointLightShader(), vertices, indices);
-
-            this.drawMode = DRAW_MODES.TRIANGLE_FAN;
+            super({
+                ...rest,
+                vertices,
+                indices,
+            });
+        } else {
+            super(rest);
         }
-        else
-        {
-            super(color, brightness, new PointLightShader());
-        }
-        this.shaderName = 'pointLightShader';
+
         this.radius = radius;
     }
 
+    // TODO shader rewrite
     /** Radius */
     get radius(): number
     {

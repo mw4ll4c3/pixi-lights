@@ -1,21 +1,6 @@
 import { Circle } from 'pixi.js';
 
 /**
- * PixiJS namespace.
- * @namespace PIXI
- */
-
-/**
- * PixiJS Lights namespace.
- * @namespace PIXI.lights
- */
-
-/**
- * Circle class from PixiJS.
- * @class PIXI.Circle
- */
-
-/**
  * Creates vertices and indices arrays to describe this circle.
  * @method PIXI.Circle#getMesh
  * @param {PIXI.Circle} shape -
@@ -27,10 +12,10 @@ import { Circle } from 'pixi.js';
  * @return {PIXI.lights.CircleMeshData} Object with verticies and indices arrays
  */
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export function getCircleMesh(shape: Circle, totalSegments = 40, vertices?: Float32Array, indices?: Uint16Array)
+export function getCircleMesh(shape: Circle, totalSegments = 40, vertices?: Float32Array, indices?: Uint32Array)
 {
     vertices = vertices || new Float32Array((totalSegments + 1) * 2);
-    indices = indices || new Uint16Array(totalSegments + 1);
+    indices = indices || new Uint32Array(totalSegments + 1);
 
     const seg = (Math.PI * 2) / totalSegments;
     let indicesIndex = -1;
@@ -56,10 +41,10 @@ export function getCircleMesh(shape: Circle, totalSegments = 40, vertices?: Floa
 /**
  * @memberof PIXI.lights
  * @property {Float32Array} vertices - Vertices data
- * @property {Uint16Array} indices - Indices data
+ * @property {Uint32Array} indices - Indices data
  */
 export interface CircleMeshData
 {
     vertices: Float32Array;
-    indices: Uint16Array;
+    indices: Uint32Array;
 }
