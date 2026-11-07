@@ -1,18 +1,25 @@
 import { Light } from '../light/Light';
-import { AmbientLightShader } from './AmbientLightShader';
+import type { LightOptions } from '../light/Light';
 
 /**
- * Ambient light is drawn using a full-screen quad.
- * @memberof PIXI.lights
+ * Options for creating an AmbientLight instance.
+ */
+export interface AmbientLightOptions extends Omit<
+    LightOptions,
+    'falloff' | 'lightHeight' | 'vertices' | 'indices'
+> {
+    /** nothing to add */
+}
+
+/**
+ * Ambient light: lights the entire screen flatly.
+ * Drawn using a full-screen quad.
  */
 export class AmbientLight extends Light
 {
-    /**
-     * @param {number} [color=0xFFFFFF] - The color of the light.
-     * @param {number} [brightness=0.5] - The brightness of the light.
-     */
-    constructor(color = 0xFFFFFF, brightness = 0.5)
+    constructor(options: AmbientLightOptions)
     {
-        super(color, brightness, new AmbientLightShader());
+        // TODO shader
+        super(options);
     }
 }
