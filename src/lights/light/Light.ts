@@ -100,7 +100,7 @@ export class Light extends Mesh
         this.tint = val;
     }
 
-    // TODO after shader is rewritten
+    // TODO shader rewrite
     /**
      * Falloff
      * @member {number[]}
@@ -117,7 +117,7 @@ export class Light extends Mesh
         this.material.uniforms.uLightFalloff[2] = value[2];
     }
 
-    // TODO after shader is rewritten
+    // TODO shader rewrite
     /**
      * Sync Shader
      * @param {PIXI.Renderer} renderer - Renderer
