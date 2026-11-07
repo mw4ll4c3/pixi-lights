@@ -1,28 +1,44 @@
-import { Light } from '../light/Light';
-import { Point, Renderer } from 'pixi.js';
-import { DisplayObject } from '@pixi/display';
-import { DirectionalLightShader } from './DirectionalLightShader';
+import { Container, Point, Renderer } from 'pixi.js';
+import type { LightOptions } from '../light/Light';
 
 /**
- * Directional light is drawn using a full-screen quad.
- * @memberof PIXI.lights
+ * Options for creating a DirectionalLight instance.
+ */
+export interface DirectionalLightOptions extends Omit<
+    LightOptions,
+    'falloff' | 'lightHeight' | 'vertices' | 'indices'
+> {
+    /**
+     * The point or object the light travels towards.
+     * @default Point(0,0)
+     */
+    target: Container | Point;
+}
+
+/**
+ * Directional light: lights the entire screen from a certain angle.
+ * Drawn using a full-screen quad. Has a vector.
  */
 export class DirectionalLight extends Light
 {
-    target: DisplayObject | Point;
+    /** Target of the light */
+    target: Container | Point;
 
-    /**
-     * @param {number} [color=0xFFFFFF] - The color of the light.
-     * @param {number} [brightness=1] - The intensity of the light.
-     * @param {PIXI.DisplayObject|PIXI.Point} [target] - The object in the scene to target.
-     */
-    constructor(color = 0xFFFFFF, brightness = 1, target: DisplayObject | Point)
+    // constructor(color = 0xFFFFFF, brightness = 1, target: Container | Point)
+    constructor(options: DirectionalLightOptions)
     {
-        super(color, brightness, new DirectionalLightShader());
+        const {
+            target = new Point(0, 0),
+            ...rest
+        } = options;
+        // TODO shader rewrite
+
+        super(rest);
 
         this.target = target;
     }
 
+    // TODO shader rewrite
     /**
      * Sync shader
      * @param {PIXI.Renderer} renderer - Renderer
