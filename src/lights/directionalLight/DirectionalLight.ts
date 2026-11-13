@@ -1,4 +1,5 @@
 import { Container, Point, Renderer } from 'pixi.js';
+import { Light } from '../light/Light';
 import type { LightOptions } from '../light/Light';
 
 /**
