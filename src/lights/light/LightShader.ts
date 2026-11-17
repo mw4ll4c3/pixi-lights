@@ -1,37 +1,78 @@
-import { Texture, utils, Matrix } from 'pixi.js';
-import { IMeshMaterialOptions, MeshMaterial } from '@pixi/mesh';
-import { vert } from '../shared';
+import { GlProgram, Texture, Shader, TextureSource, UniformGroup } from 'pixi.js';
+import type { UniformData } from 'pixi.js';
+import vert from './shaders/light.vert';
+
+export interface LightShaderOptions
+{
+    // shaders
+    vertex?: string;
+    fragment: string;
+    // flag for Viewport Quad
+    useViewportQuad?: boolean;
+    // textures rendered from previous passes
+    diffuse?: TextureSource;
+    normal?: TextureSource;
+    // light properties
+    brightness?: number;
+    falloff?: ArrayLike<number>;
+    lightHeight?: number;
+    // additional uniforms TODO splat?
+    extraUniforms?: Record<string, UniformData>;
+}
 
 /**
- * @extends PIXI.MeshMaterial
- * @memberof PIXI.lights
+ * Basic LightShader
  */
-export class LightShader extends MeshMaterial
+export class LightShader extends Shader
 {
     /**
-     * @param {PIXI.lights.IMeshMaterialOptions} [options] - Options to use.
+     * Constructor
      */
-    constructor(options?: IMeshMaterialOptions)
+    constructor(options: LightShaderOptions)
     {
-        const uniforms: utils.Dict<any> = {
-            translationMatrix: Matrix.IDENTITY.toArray(true),
-            // textures from the previously rendered FBOs
-            uNormalSampler: Texture.WHITE,
-            // size of the renderer viewport, CSS
-            uViewSize: new Float32Array(2),
-            // same, in PIXELS
-            uViewPixels: new Float32Array(2),
-            // light falloff attenuation coefficients
-            uLightFalloff: new Float32Array([0, 0, 0]),
-            // height of the light above the viewport
-            uLightHeight: 0.075,
-            uBrightness: 1.0,
-            uUseViewportQuad: true,
-        };
+        const {
+            // shaders
+            vertex = LightShader.defaultVertexSrc,
+            fragment,
+            // flag for Viewport Quad
+            useViewportQuad = false,
+            // textures rendered from previous passes
+            diffuse = Texture.WHITE.source,
+            normal = Texture.WHITE.source,
+            // light properties
+            brightness = 0.8,
+            falloff = [0.75, 3, 20],
+            lightHeight = 0.075,
+            // additional uniforms TODO splat?
+            extraUniforms,
+        } = options;
 
-        Object.assign(uniforms, options?.uniforms);
+        const uniforms = new UniformGroup({
+            // size of the renderer viewport, per CSS
+            uViewSize: { value: new Float32Array(2), type: 'vec2<f32>' },
+            // size of the renderer viewport, in pixels
+            uViewPixels: { value: new Float32Array(2), type: 'vec2<f32>' },
+            // flag for Viewport Quad
+            uUseViewportQuad: { value: useViewportQuad ? 1 : 0, type: 'i32' },
+            // light properties
+            uBrightness: { value: brightness, type: 'f32' },
+            uLightFalloff: { value: falloff, type: 'vec3<f32>' },
+            uLightHeight: { value: lightHeight, type: 'f32' },
+            // additional uniforms
+            ...extraUniforms,
+        });
 
-        super(Texture.WHITE, { ...options, uniforms });
+        super({
+            glProgram: GlProgram.from({
+                vertex: vertex,
+                fragment: fragment,
+            }),
+            resources: {
+                uniforms,
+                uDiffuse: diffuse,
+                uNormal: normal,
+            },
+        });
     }
 
     static defaultVertexSrc: string = vert;
