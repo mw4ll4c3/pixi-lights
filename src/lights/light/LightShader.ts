@@ -7,6 +7,8 @@ export interface LightShaderOptions
     // shaders
     vertex?: string;
     fragment: string;
+    // flag for flipped FBOs
+    flipY?: boolean;
     // flag for Viewport Quad
     useViewportQuad?: boolean;
     // textures rendered from previous passes
@@ -34,6 +36,8 @@ export class LightShader extends Shader
             // shaders
             vertex = LightShader.defaultVertexSrc,
             fragment,
+            // flag for flipped FBOs
+            flipY = false,
             // flag for Viewport Quad
             useViewportQuad = false,
             // textures rendered from previous passes
@@ -52,6 +56,8 @@ export class LightShader extends Shader
             uViewSize: { value: new Float32Array(2), type: 'vec2<f32>' },
             // size of the renderer viewport, in pixels
             uViewPixels: { value: new Float32Array(2), type: 'vec2<f32>' },
+            // flag for flipped FBOs
+            uFlipY: { value: flipY ? 1 : 0, type: 'i32' },
             // flag for Viewport Quad
             uUseViewportQuad: { value: useViewportQuad ? 1 : 0, type: 'i32' },
             // light properties
