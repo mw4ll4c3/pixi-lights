@@ -1,0 +1,41 @@
+#version 300 es
+
+// common uniforms
+precision highp float;
+
+uniform sampler2D uSampler;
+uniform sampler2D uNormalSampler;
+
+uniform mat3 translationMatrix;
+
+uniform vec2 uViewPixels;   // size of the viewport, in pixels
+uniform vec2 uViewSize;     // size of the viewport, in CSS
+
+uniform vec4 uColor;   // light color, alpha channel used for intensity.
+uniform float uBrightness;
+uniform vec3 uLightFalloff; // light attenuation coefficients (constant, linear, quadratic)
+uniform float uLightHeight; // light height above the viewport
+uniform float uFlipY;             // whether we use renderTexture, FBO is flipped
+
+out vec4 fragColor;
+
+void main(void)
+{
+    // compute vertex position
+    vec2 texCoord = gl_FragCoord.xy / uViewPixels;
+    texCoord.y = (1.0 - texCoord.y) * uFlipY + texCoord.y * (1.0 - uFlipY); // FBOs positions are flipped.
+
+    // load normals
+    vec4 normalColor = texture(uNormalSampler, texCoord);
+    normalColor.g = 1.0 - normalColor.g; // Green layer is flipped Y coords.
+    // bail out early when normal has no data
+    if (normalColor.a == 0.0) discard;
+
+    // simplified lambert shading that makes assumptions for ambient color
+    vec3 diffuse = uColor.rgb * uBrightness;
+    vec4 diffuseColor = texture(uSampler, texCoord);
+    vec3 finalColor = diffuseColor.rgb * diffuse;
+
+
+    gl_FragColor = vec4(finalColor, diffuseColor.a);
+}
