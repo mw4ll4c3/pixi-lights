@@ -7,7 +7,7 @@ import type { ColorSource, MeshOptions } from 'pixi.js';
 /**
  * Options for creating a Light instance.
  */
-export interface LightOptions extends Omit<MeshOptions, 'geometry'> {
+export interface LightOptions extends Omit<MeshOptions, 'geometry' | 'shader'> {
     /**
      * The color to use for the light.
      * @default 0x4d4d59
@@ -36,12 +36,15 @@ export interface LightOptions extends Omit<MeshOptions, 'geometry'> {
     vertices?: Float32Array,
     /** Array of indices defining triangles. Each triangle is 3 indices into the vertices array. */
     indices?: Uint32Array,
+
+    // Subclasses indicate their own shader.
+    shader?: LightShader;
 }
 
 /**
  * Base light class.
  */
-export class Light extends Mesh
+export class Light extends Mesh<MeshGeometry, LightShader>
 {
     /** Light height */
     lightHeight: number;
@@ -62,6 +65,7 @@ export class Light extends Mesh
             vertices,
             indices,
             shader,
+            ...meshOptions
         } = options;
 
         const useViewportQuad = !vertices;
@@ -75,11 +79,12 @@ export class Light extends Mesh
 
         // TODO accept shader from derived classes
         super({
+            ...meshOptions,
             geometry,
             shader
         });
 
-        this.state.blendMode = 'add';
+        this.blendMode = 'add';
         this.useViewportQuad = useViewportQuad;
 
         this.tint = color;
