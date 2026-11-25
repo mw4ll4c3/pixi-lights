@@ -2,7 +2,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import json from '@rollup/plugin-json';
 import alias from '@rollup/plugin-alias';
 import typescript from '@rollup/plugin-typescript';
-import glsl from 'rollup-plugin-glsl';
+import glslify from 'rollup-plugin-glslify';
 
 export default {
   input: 'src/index.ts',
@@ -29,8 +29,8 @@ export default {
       declaration: true,
       declarationDir: './lib',
     }),
-    glsl({
-      include: 'src/**/*.glsl',
-    })
+    glslify({
+      include: ['**/*.vert', '**/*.frag', '**/*.glsl'],
+    }),
   ],
 };
