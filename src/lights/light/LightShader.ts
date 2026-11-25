@@ -1,12 +1,13 @@
 import { GlProgram, Texture, Shader, TextureSource, UniformGroup } from 'pixi.js';
 import type { UniformData } from 'pixi.js';
-import vert from './shaders/light.vert';
+import vert from './light.vert.glsl';
+import frag from './light.frag.glsl';
 
 export interface LightShaderOptions
 {
     // shaders
     vertex?: string;
-    fragment: string;
+    fragment?: string;
     // flag for flipped FBOs
     flipY?: boolean;
     // flag for Viewport Quad
@@ -35,7 +36,7 @@ export class LightShader extends Shader
         const {
             // shaders
             vertex = LightShader.defaultVertexSrc,
-            fragment,
+            fragment = LightShader.defaultFragSrc,
             // flag for flipped FBOs
             flipY = false,
             // flag for Viewport Quad
@@ -82,4 +83,5 @@ export class LightShader extends Shader
     }
 
     static defaultVertexSrc: string = vert;
+    static defaultFragSrc: string = frag;
 }
