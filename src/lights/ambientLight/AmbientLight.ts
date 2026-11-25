@@ -1,12 +1,13 @@
 import { Light } from '../light/Light';
 import type { LightOptions } from '../light/Light';
+import { AmbientLightShader } from './AmbientLightShader';
 
 /**
  * Options for creating an AmbientLight instance.
  */
 export interface AmbientLightOptions extends Omit<
     LightOptions,
-    'falloff' | 'lightHeight' | 'vertices' | 'indices'
+    'falloff' | 'lightHeight' | 'vertices' | 'indices' | 'shader'
 > {
     /** nothing to add */
 }
@@ -17,9 +18,12 @@ export interface AmbientLightOptions extends Omit<
  */
 export class AmbientLight extends Light
 {
-    constructor(options: AmbientLightOptions)
+    constructor(options: AmbientLightOptions = {})
     {
         // TODO shader
-        super(options);
+        super({
+            ...options,
+            shader: new AmbientLightShader(),
+        });
     }
 }

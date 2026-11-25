@@ -1,8 +1,8 @@
 #version 300 es
 
-// common uniforms
 precision highp float;
 
+// common uniforms
 uniform sampler2D uSampler;
 uniform sampler2D uNormalSampler;
 

@@ -1,18 +1,21 @@
-import { Program } from 'pixi.js';
-import { LightShader } from '../light/LightShader';
-import { ambientFrag } from './ambient.frag';
 
+import { LightShader, LightShaderOptions } from '../light/LightShader';
+
+export interface ambientLightShaderOptions
+extends Omit<LightShaderOptions, 'fragment' >
+{
+    // nothing to add
+}
 /**
- * @memberof PIXI.lights
+ * Ambient Lights fill the viewport with flat light.
  */
 export class AmbientLightShader extends LightShader
 {
-    constructor()
+    constructor(options: ambientLightShaderOptions = {} )
     {
         super({
-            program: AmbientLightShader._program
+            ...options
         });
     }
 
-    static _program = new Program(LightShader.defaultVertexSrc, ambientFrag);
 }
