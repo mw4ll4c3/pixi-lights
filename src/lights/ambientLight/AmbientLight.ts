@@ -7,14 +7,15 @@ import { AmbientLightShader } from './AmbientLightShader';
  */
 export interface AmbientLightOptions extends Omit<
     LightOptions,
-    'falloff' | 'lightHeight' | 'vertices' | 'indices' | 'shader'
+    'falloff' | 'lightHeight' | 'shader'
 > {
     /** nothing to add */
 }
 
 /**
- * Ambient light: lights the entire screen flatly.
- * Drawn using a full-screen quad.
+ * Applies flat light to an area.
+ * @param { AmbientLightOptions }
+ * Basic light options.
  */
 export class AmbientLight extends Light
 {
