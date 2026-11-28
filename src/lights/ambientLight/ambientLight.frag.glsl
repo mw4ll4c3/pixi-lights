@@ -23,7 +23,8 @@ void main(void)
 {
     // compute vertex position
     vec2 texCoord = gl_FragCoord.xy / uViewPixels;
-    texCoord.y = (1.0 - texCoord.y) * uFlipY + texCoord.y * (1.0 - uFlipY); // FBOs positions are flipped.
+    // Adjust for potential Y-flip when using FBOs. // TODO is this still true?
+    texCoord.y = (1.0 - texCoord.y) * uFlipY + texCoord.y * (1.0 - uFlipY);
 
     // load normals
     vec4 normalColor = texture(uNormalSampler, texCoord);
