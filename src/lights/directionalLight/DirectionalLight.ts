@@ -3,30 +3,42 @@ import { Light } from '../light/Light';
 import type { LightOptions } from '../light/Light';
 
 /**
- * Options for creating a DirectionalLight instance.
+ * Options for creating a Directional Light.
+ *
+ * Extends {@link LightOptions} with a target.
  */
 export interface DirectionalLightOptions extends Omit<
     LightOptions,
-    'falloff' | 'lightHeight' | 'vertices' | 'indices'
+    'falloff' | 'lightHeight' | 'shader'
 > {
     /**
      * The point or object the light travels towards.
      * @default Point(0,0)
      */
-    target: Container | Point;
+    target?: Container | Point;
 }
 
 /**
- * Directional light: lights the entire screen from a certain angle.
- * Drawn using a full-screen quad. Has a vector.
+ * Applies light from a single consistent angle to an area.
+ *
+ * Accepts a {@link Point} or a {@link Container} as a target.
+ * TODO: change to vec3?
  */
 export class DirectionalLight extends Light
 {
     /** Target of the light */
     target: Container | Point;
 
-    // constructor(color = 0xFFFFFF, brightness = 1, target: Container | Point)
-    constructor(options: DirectionalLightOptions)
+    /**
+     * Creates a new Directional Light.
+     *
+     * @param { DirectionalLightOptions } options
+     * The options for this Light.
+     *
+     * @param { Container | Point } options.target
+     * The target of the light. Can be a scene object or a point.
+     */
+    constructor(options: DirectionalLightOptions = {} )
     {
         const {
             target = new Point(0, 0),
