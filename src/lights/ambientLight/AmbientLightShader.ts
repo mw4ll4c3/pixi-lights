@@ -1,13 +1,19 @@
-
 import { LightShader, LightShaderOptions } from '../light/LightShader';
 
-export interface ambientLightShaderOptions
+
+/**
+ * Options for creating an {@link AmbientLightShader}.
+ * Extends {@link LightShaderOptions}.
+ */export interface ambientLightShaderOptions
 extends Omit<LightShaderOptions, 'fragment' >
 {
     // nothing to add
 }
+
 /**
- * Ambient Lights fill the viewport with flat light.
+ * Applies flat light to an area.
+ * @param { AmbientLightOptions }
+ * Basic <@link LightOptions>.
  */
 export class AmbientLightShader extends LightShader
 {

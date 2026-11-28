@@ -3,21 +3,27 @@ import type { LightOptions } from '../light/Light';
 import { AmbientLightShader } from './AmbientLightShader';
 
 /**
- * Options for creating an AmbientLight instance.
+ * Options for creating an {@link AmbientLight}.
+ * Extends {@link LightOptions}.
  */
 export interface AmbientLightOptions extends Omit<
     LightOptions,
-    'falloff' | 'lightHeight' | 'vertices' | 'indices' | 'shader'
+    'falloff' | 'lightHeight' | 'shader'
 > {
     /** nothing to add */
 }
 
 /**
- * Ambient light: lights the entire screen flatly.
- * Drawn using a full-screen quad.
+ * Applies flat light to an area.
+ * Extends {@link Light}.
  */
 export class AmbientLight extends Light
 {
+    /**
+     * Creates an {@link AmbientLight}.
+     * @param options { AmbientLightOptions }
+     * The initial {@link AmbientLightOptions}.
+     */
     constructor(options: AmbientLightOptions = {})
     {
         // TODO shader
