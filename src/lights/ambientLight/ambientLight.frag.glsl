@@ -36,6 +36,5 @@ void main(void)
     vec4 diffuseColor = texture(uSampler, texCoord);
     vec3 finalColor = diffuseColor.rgb * diffuse;
 
-
-    gl_FragColor = vec4(finalColor, diffuseColor.a);
+    fragColor = vec4(finalColor, diffuseColor.a);
 }
