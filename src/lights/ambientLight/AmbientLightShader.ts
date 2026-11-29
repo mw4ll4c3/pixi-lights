@@ -5,8 +5,11 @@ import { LightShader, LightShaderOptions } from '../light/LightShader';
  * Options for creating an {@link AmbientLightShader}.
  *
  * Extends {@link LightShaderOptions}.
- */export interface AmbientLightShaderOptions
-extends Omit<LightShaderOptions, 'fragment'>
+ */
+export interface AmbientLightShaderOptions extends Omit<
+    LightShaderOptions,
+    'falloff' | 'fragment'
+>
 {
     // nothing to add
 }
