@@ -21,8 +21,8 @@ export interface DirectionalLightOptions extends Omit<
 /**
  * Applies light from a single consistent angle to an area.
  *
+ * Light direction is the vector between {@link position} and {@link target}.
  * Accepts a {@link Point} or a {@link Container} as a target.
- * TODO: change to vec3?
  */
 export class DirectionalLight extends Light
 {
@@ -33,20 +33,21 @@ export class DirectionalLight extends Light
      * Creates a new Directional Light.
      *
      * @param { DirectionalLightOptions } options
-     * The options for this Light.
+     * The {@link DirectionalLightOptions } for this {@link DirectionalLight}.
      *
-     * @param { Container | Point } options.target
-     * The target of the light. Can be a scene object or a point.
+     * @param {Container | Point} options.target
+     * The {@link Container} or {@link Point} to target.
+     *
      */
     constructor(options: DirectionalLightOptions = {} )
     {
         const {
             target = new Point(0, 0),
-            ...rest
+            ...lightOptions
         } = options;
         // TODO shader rewrite
 
-        super(rest);
+        super(lightOptions);
 
         this.target = target;
     }
