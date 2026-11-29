@@ -1,6 +1,7 @@
 import { Container, Point, Renderer } from 'pixi.js';
 import { Light } from '../light/Light';
 import type { LightOptions } from '../light/Light';
+import { DirectionalLightShader } from './DirectionalLightShader';
 
 /**
  * Options for creating a Directional Light.
@@ -10,7 +11,8 @@ import type { LightOptions } from '../light/Light';
 export interface DirectionalLightOptions extends Omit<
     LightOptions,
     'falloff' | 'lightHeight' | 'shader'
-> {
+>
+{
     /**
      * The point or object the light travels towards.
      * Defines the {@link DirectionalLight}'s vector from its {@link position}.
@@ -46,9 +48,11 @@ export class DirectionalLight extends Light
             target = new Point(0, 0),
             ...lightOptions
         } = options;
-        // TODO shader rewrite
 
-        super(lightOptions);
+        super({
+            ...lightOptions,
+            shader: new DirectionalLightShader(),
+        });
 
         this.target = target;
     }
@@ -62,9 +66,9 @@ export class DirectionalLight extends Light
     {
         super.syncShader(renderer);
 
-        const shader = this.material;
+        const uniforms = this.shader.resources.uniforms;
 
-        const vec = shader.uniforms.uLightDirection;
+        const vec = uniforms.uLightDirection;
         const wt = this.worldTransform;
         const twt = (this.target as any).worldTransform;
 
@@ -88,8 +92,9 @@ export class DirectionalLight extends Light
 
         // normalize
         const len = Math.sqrt((vec.x * vec.x) + (vec.y * vec.y));
-
-        vec.x /= len;
-        vec.y /= len;
+        if (len) {
+            vec.x /= len;
+            vec.y /= len;
+        }
     }
 }
