@@ -1,60 +1,105 @@
 import { Renderer, Mesh, MeshGeometry } from 'pixi.js';
-import { LayerFinder, lightGroup } from '../../LayerFinder';
+import { LayerFinder } from '../../LayerFinder';
 import { LightShader } from './LightShader';
 import { ViewportQuad } from './ViewportQuad';
 import type { ColorSource, MeshOptions } from 'pixi.js';
 
 /**
- * Options for creating a Light instance.
+ * Options for creating a {@link Light}.
  */
-export interface LightOptions extends Omit<MeshOptions, 'geometry' | 'shader'> {
+export interface LightOptions extends Omit<MeshOptions, 'geometry' | 'shader'>
+{
     /**
-     * The color to use for the light.
+     * The color of the {@link Light}.
+     *
      * @default 0x4d4d59
      */
     color?: ColorSource;
 
     /**
-     * The brightness of the light.
+     * The brightness of the {@link Light}.
+     *
      * @default 0.8
      */
     brightness?: number;
 
     /**
-     * The falloff attenuation coefficients.
+     * Controls how quickly the {@link Light} fades with distance.
+     * Values represent constant, linear, and quadratic attenuation.
+     *
      * @default [0.75, 3, 20]
      */
     falloff?: ArrayLike<number>;
 
     /**
-     * The height of the light from the viewport.
+     * The height of the {@link Light} from the viewport.
+     *
      * @default 0.075
      */
     lightHeight?: number;
 
-    /** Array of vertex positions as x,y pairs. Each vertex is 2 floats - x, y */
+    /**
+     * The vertices for the {@link Light}'s {@link MeshGeometry}.
+     * Each vertex is an x,y pair.
+     *
+     * If omitted, a fullscreen quad is used.
+     */
     vertices?: Float32Array,
-    /** Array of indices defining triangles. Each triangle is 3 indices into the vertices array. */
+
+    /**
+     * Indices defining the triangles between vertices.
+     * Each triangle is an a,b,c set of vertices.
+     *
+     * Required if {@link vertices} is supplied.
+     */
     indices?: Uint32Array,
 
-    // Subclasses indicate their own shader.
+    /**
+     * The {@link LightShader}.
+     *
+     * Subclasses must specify this.
+     */
     shader?: LightShader;
 }
 
 /**
- * Base light class.
+ * The base Light class.
+ * Handles common values, getters and setters.
+ *
+ * Extends {@link MeshGeometry }, {@link LightShader}.
  */
 export class Light extends Mesh<MeshGeometry, LightShader>
 {
-    /** Light height */
+    /**
+     * The height of the {@link Light} above the scene.
+     *
+     * @default 0.075
+     */
     lightHeight: number;
-    /** Brightness */
+
+    /**
+     * The brightness of the {@link Light}.
+     * A brightness of 1.0 will not affect {@link Color}.
+     */
     brightness: number;
-    /** Shader name */
+
+    /** Shader name
+     * TODO investigate
+    */
     shaderName: string | null = null;
-    /** Use Viewport Quad */
+
+    /**
+     * If the light is applied to the entire viewport.
+     * False if geometry is
+     */
     readonly useViewportQuad: boolean;
 
+    /**
+     * Creates a {@link Light}.
+     *
+     * @param { LightOptions } options
+     * The initial {@link LightOptions}.
+     */
     constructor(options: LightOptions)
     {
         const {
@@ -68,14 +113,14 @@ export class Light extends Mesh<MeshGeometry, LightShader>
             ...meshOptions
         } = options;
 
-        const useViewportQuad = !vertices;
-        const topology = useViewportQuad ? 'triangle-strip' : 'triangle-list';
-
-        const geometry = new MeshGeometry({
-            positions: vertices,
-            indices,
-            topology
-        });
+        // TODO vertices w/o indices fails silently
+        const useViewportQuad = !vertices || !indices;
+        const geometry = useViewportQuad
+            ? ViewportQuad._instance
+            : new MeshGeometry({
+                positions: vertices,
+                indices,
+            });
 
         // TODO accept shader from derived classes
         super({
@@ -93,22 +138,27 @@ export class Light extends Mesh<MeshGeometry, LightShader>
         this.lightHeight = lightHeight;
     }
 
+    // TODO why is this wrapped with a getter/setter?
     /**
      * The color of the lighting.
+     *
+     * Accepts a {@link ColorSource} but only returns a number.
      */
     get color(): number
     {
         return this.tint;
     }
-    set color(val: number)
+    set color(value: ColorSource)
     {
-        this.tint = val;
+        this.tint = value;
     }
 
     // TODO shader rewrite
-    /**
-     * Falloff
-     * @member {number[]}
+   /**
+     * Control the how the light fades with distance.
+     * Values represent constant, linear, and quadratic attenuation.
+     *
+     * @default [0.75, 3, 20]
      */
     get falloff(): ArrayLike<number>
     {

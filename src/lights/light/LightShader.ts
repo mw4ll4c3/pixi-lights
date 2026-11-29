@@ -1,11 +1,18 @@
 import { GlProgram, Texture, Shader, TextureSource, UniformGroup } from 'pixi.js';
 import type { UniformData } from 'pixi.js';
-import vert from './light.vert.glsl';
-import frag from './light.frag.glsl';
+import defaultVert from './light.vert.glsl';
+import defaultFrag from './light.frag.glsl';
 
+/**
+ * Options for creating a {@link LightShader}.
+ */
 export interface LightShaderOptions
 {
-    // shaders
+    /**
+     * The vertex shader code for this {@link LightShader}.
+     *
+     * @default contents of ./light.vert.glsl
+     */
     vertex?: string;
     fragment?: string;
     // flag for flipped FBOs
@@ -29,14 +36,17 @@ export interface LightShaderOptions
 export class LightShader extends Shader
 {
     /**
-     * Constructor
+     * Creates a {@link LightShader}.
+     *
+     * @param {LightShaderOptions} options
+     * The initial {@link LightShaderOptions}.
      */
     constructor(options: LightShaderOptions)
     {
         const {
             // shaders
-            vertex = LightShader.defaultVertexSrc,
-            fragment = LightShader.defaultFragSrc,
+            vertex = defaultVert,
+            fragment = defaultFrag,
             // flag for flipped FBOs
             flipY = false,
             // flag for Viewport Quad
