@@ -3,21 +3,29 @@ import { LightShader, LightShaderOptions } from '../light/LightShader';
 
 /**
  * Options for creating an {@link AmbientLightShader}.
+ *
  * Extends {@link LightShaderOptions}.
- */export interface ambientLightShaderOptions
-extends Omit<LightShaderOptions, 'fragment' >
+ */export interface AmbientLightShaderOptions
+extends Omit<LightShaderOptions, 'fragment'>
 {
     // nothing to add
 }
 
 /**
- * Applies flat light to an area.
- * @param { AmbientLightOptions }
- * Basic <@link LightOptions>.
+ * Used to apply flat light.
+ *
+ * @param { AmbientLightOptions } options
+ * The initial {@link LightOptions}.
  */
 export class AmbientLightShader extends LightShader
 {
-    constructor(options: ambientLightShaderOptions = {} )
+    /**
+     * Creates an {@link AmbientLightShader}.
+     *
+     * @param {AmbientLightShaderOptions} options
+     * The initial {@link AmbientLightShaderOptions}.
+     */
+    constructor(options: AmbientLightShaderOptions = {} )
     {
         super({
             ...options
