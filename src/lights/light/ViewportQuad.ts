@@ -1,27 +1,24 @@
-import { Rectangle, Geometry } from 'pixi.js';
+import { Rectangle, MeshGeometry } from 'pixi.js';
 
 /**
- * Viewport Quad: create a two-poly quad to cover a given Rectangle.
+ * A two-poly quad that covers a given rectangle.
+ * Extends {@link MeshGeometry}.
  */
-export class ViewportQuad extends Geometry
+export class ViewportQuad extends MeshGeometry
 {
     constructor()
     {
         super({
-            attributes: {
-                aPosition: {
-                    buffer: new Float32Array([
-                        0, 0,
-                        0, 0,
-                        0, 0,
-                        0, 0,
-                    ]),
-                    format: 'float32x2',
-                    stride: 2 * 4,
-                    offset: 0,
-                },
-            },
-            indexBuffer: new Uint16Array([0, 1, 2, 0, 2, 3]),
+            positions: new Float32Array([
+                0, 0,
+                0, 0,
+                0, 0,
+                0, 0,
+            ]),
+            indices: new Uint32Array([
+                0, 1, 2,
+                0, 2, 3
+            ]),
         });
     }
 
@@ -30,8 +27,8 @@ export class ViewportQuad extends Geometry
      */
     update(viewport: Rectangle): void
     {
-        const buffer = this.buffers[0];
-        const b = buffer.data as Float32Array;
+        const buffer = this.attributes.aPosition.buffer;
+        const b = buffer.data;
 
         const x1 = viewport.x;
         const y1 = viewport.y;
