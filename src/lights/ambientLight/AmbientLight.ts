@@ -21,8 +21,9 @@ export class AmbientLight extends Light
 {
     /**
      * Creates an {@link AmbientLight}.
+     *
      * @param { AmbientLightOptions } options
-     * The initial {@link AmbientLightOptions}.
+     * Initial {@link AmbientLightOptions} for this {@link AmbientLight}
      */
     constructor(options: AmbientLightOptions = {})
     {

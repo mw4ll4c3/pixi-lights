@@ -12,10 +12,9 @@ extends Omit<LightShaderOptions, 'fragment'>
 }
 
 /**
- * Used to apply flat light.
+ * A shader for an {@link AmbientLight}.
  *
- * @param { AmbientLightOptions } options
- * The initial {@link LightOptions}.
+ * Extends {@link LightShader}.
  */
 export class AmbientLightShader extends LightShader
 {

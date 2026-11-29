@@ -9,29 +9,82 @@ import defaultFrag from './light.frag.glsl';
 export interface LightShaderOptions
 {
     /**
-     * The vertex shader code for this {@link LightShader}.
+     * The vertex shader code.
      *
-     * @default contents of ./light.vert.glsl
+     * @default {@link defaultVert} from ./light.vert.glsl
      */
     vertex?: string;
+
+    /**
+     * The fragment shader code.
+     *
+     * @default {@link defaultFrag}  from ./light.frag.glsl
+     */
     fragment?: string;
-    // flag for flipped FBOs
+
+    /**
+     * A flag to flip the Y-axis when using FBOs.
+     *
+     * @default FALSE
+     */
     flipY?: boolean;
+
     // flag for Viewport Quad
+    /**
+     * Flag for using the Viewport Quad.
+     *
+     * @default FALSE
+     */
     useViewportQuad?: boolean;
+
+    /**
+     * The diffuse map.
+     *
+     * @default {@link Texture.WHITE.source}
+     */
     // textures rendered from previous passes
     diffuse?: TextureSource;
+
+    /**
+     * The normal map.
+     *
+     * @default {@link Texture.WHITE.source}
+     */
     normal?: TextureSource;
-    // light properties
+
+    /**
+     * The brightness of the light.
+     *
+     * @default 0.8
+     */
     brightness?: number;
+
+    /**
+     * The {@link Light}'s attenuation; how fades with distance.
+     *
+     * Values in order: [constant, linear, quadratic].
+     *
+     * @default [0.75, 3, 20]
+     */
     falloff?: ArrayLike<number>;
+
+    /**
+     * The light's height above the viewport surface.
+     *
+     * @default 0.8
+     */
     lightHeight?: number;
-    // additional uniforms TODO splat?
+
+    /**
+     * Additional uniforms for the {@link LightShader}.
+     */
     extraUniforms?: Record<string, UniformData>;
 }
 
 /**
- * Basic LightShader
+ * A base {@link Shader} class for lights.
+ *
+ * @extends Shader
  */
 export class LightShader extends Shader
 {
@@ -67,15 +120,12 @@ export class LightShader extends Shader
             uViewSize: { value: new Float32Array(2), type: 'vec2<f32>' },
             // size of the renderer viewport, in pixels
             uViewPixels: { value: new Float32Array(2), type: 'vec2<f32>' },
-            // flag for flipped FBOs
+
             uFlipY: { value: flipY ? 1 : 0, type: 'i32' },
-            // flag for Viewport Quad
             uUseViewportQuad: { value: useViewportQuad ? 1 : 0, type: 'i32' },
-            // light properties
             uBrightness: { value: brightness, type: 'f32' },
             uLightFalloff: { value: falloff, type: 'vec3<f32>' },
             uLightHeight: { value: lightHeight, type: 'f32' },
-            // additional uniforms
             ...extraUniforms,
         });
 
@@ -92,6 +142,4 @@ export class LightShader extends Shader
         });
     }
 
-    static defaultVertexSrc: string = vert;
-    static defaultFragSrc: string = frag;
 }

@@ -13,13 +13,14 @@ export interface DirectionalLightOptions extends Omit<
 > {
     /**
      * The point or object the light travels towards.
+     * Defines the {@link DirectionalLight}'s vector from its {@link position}.
      * @default Point(0,0)
      */
     target?: Container | Point;
 }
 
 /**
- * Applies light from a single consistent angle to an area.
+ * Applies light from a constant angle to an area.
  *
  * Light direction is the vector between {@link position} and {@link target}.
  * Accepts a {@link Point} or a {@link Container} as a target.
@@ -30,10 +31,10 @@ export class DirectionalLight extends Light
     target: Container | Point;
 
     /**
-     * Creates a new Directional Light.
+     * Creates a new {@link DirectionalLight}.
      *
      * @param { DirectionalLightOptions } options
-     * The {@link DirectionalLightOptions } for this {@link DirectionalLight}.
+     * Initial {@link DirectionalLightOptions } for this {@link DirectionalLight}.
      *
      * @param {Container | Point} options.target
      * The {@link Container} or {@link Point} to target.

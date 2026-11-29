@@ -24,8 +24,8 @@ export interface LightOptions extends Omit<MeshOptions, 'geometry' | 'shader'>
     brightness?: number;
 
     /**
-     * Controls how quickly the {@link Light} fades with distance.
-     * Values represent constant, linear, and quadratic attenuation.
+     * The {@link Light}'s attenuation; how fades with distance.
+     * Values in order are constant, linear, and quadratic.
      *
      * @default [0.75, 3, 20]
      */
@@ -47,17 +47,17 @@ export interface LightOptions extends Omit<MeshOptions, 'geometry' | 'shader'>
     vertices?: Float32Array,
 
     /**
-     * Indices defining the triangles between vertices.
-     * Each triangle is an a,b,c set of vertices.
+     * Indices defining the triangles between {@link vertices}.
+     * Triangles are sequential sets of three {@link vertices}.
      *
-     * Required if {@link vertices} is supplied.
+     * Required if {@link vertices} are supplied.
      */
     indices?: Uint32Array,
 
     /**
      * The {@link LightShader}.
      *
-     * Subclasses must specify this.
+     * Subclasses of {@link Light} should specify this.
      */
     shader?: LightShader;
 }
@@ -98,7 +98,7 @@ export class Light extends Mesh<MeshGeometry, LightShader>
      * Creates a {@link Light}.
      *
      * @param { LightOptions } options
-     * The initial {@link LightOptions}.
+     * Initial {@link LightOptions} for this {@link Light}.
      */
     constructor(options: LightOptions)
     {
