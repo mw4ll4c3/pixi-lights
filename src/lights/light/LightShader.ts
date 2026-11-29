@@ -1,5 +1,5 @@
 import { GlProgram, Texture, Shader, TextureSource, UniformGroup } from 'pixi.js';
-import type { UniformData } from 'pixi.js';
+import type { UniformDataSet } from '../../types/UniformDataSet';
 import defaultVert from './light.vert.glsl';
 import defaultFrag from './light.frag.glsl';
 
@@ -78,7 +78,7 @@ export interface LightShaderOptions
     /**
      * Additional uniforms for the {@link LightShader}.
      */
-    extraUniforms?: Record<string, UniformData>;
+    extraUniforms?: UniformDataSet;
 }
 
 /**
@@ -94,7 +94,7 @@ export class LightShader extends Shader
      * @param {LightShaderOptions} options
      * The initial {@link LightShaderOptions}.
      */
-    constructor(options: LightShaderOptions)
+    constructor(options: LightShaderOptions = {})
     {
         const {
             // shaders
@@ -112,7 +112,7 @@ export class LightShader extends Shader
             falloff = [0.75, 3, 20],
             lightHeight = 0.075,
             // additional uniforms TODO splat?
-            extraUniforms,
+            extraUniforms = {},
         } = options;
 
         const uniforms = new UniformGroup({
