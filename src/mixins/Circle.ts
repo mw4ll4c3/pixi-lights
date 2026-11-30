@@ -5,17 +5,15 @@ import { Circle } from 'pixi.js';
  * @method PIXI.Circle#getMesh
  * @param {PIXI.Circle} shape -
  * @param {number} [totalSegments=40] - Total segments to build for the circle mesh.
- * @param vertices -
- * @param indices -
- *  `((totalSegments + 2) * 2)` or more. If not passed it is created for you.
- *  be `(totalSegments + 3)` or more. If not passed it is created for you.
- * @return {PIXI.lights.CircleMeshData} Object with verticies and indices arrays
+ * @return {CircleMeshData} Object with vertices and indices arrays
  */
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export function getCircleMesh(shape: Circle, totalSegments = 40, vertices?: Float32Array, indices?: Uint32Array)
+export function getCircleMesh(
+    shape: Circle, totalSegments = 40
+) : CircleMeshData
 {
-    vertices = vertices || new Float32Array((totalSegments + 1) * 2);
-    indices = indices || new Uint32Array(totalSegments + 1);
+    const vertices = new Float32Array((totalSegments + 1) * 2);
+    const indices = new Uint32Array(totalSegments + 1);
 
     const seg = (Math.PI * 2) / totalSegments;
     let indicesIndex = -1;
