@@ -167,9 +167,11 @@ export class Light extends Mesh<MeshGeometry, LightShader>
 
     set falloff(value: ArrayLike<number>)
     {
-        this.material.uniforms.uLightFalloff[0] = value[0];
-        this.material.uniforms.uLightFalloff[1] = value[1];
-        this.material.uniforms.uLightFalloff[2] = value[2];
+        const uniforms = this.shader.resources.uniforms;
+
+        uniforms.uLightFalloff[0] = value[0];
+        uniforms.uLightFalloff[1] = value[1];
+        uniforms.uLightFalloff[2] = value[2];
     }
 
     // TODO shader rewrite
@@ -179,14 +181,14 @@ export class Light extends Mesh<MeshGeometry, LightShader>
      */
     syncShader(renderer: Renderer): void
     {
-        const { uniforms } = this.shader;
+        const uniforms = this.shader.resources.uniforms;
 
         // TODO: actually pass UV's of screen instead of size
         uniforms.uViewSize[0] = renderer.screen.width;
         uniforms.uViewSize[1] = renderer.screen.height;
-        uniforms.uViewPixels[0] = renderer.view.width;
-        uniforms.uViewPixels[1] = renderer.view.height;
-        uniforms.uFlipY = !renderer.framebuffer.current;
+        uniforms.uViewPixels[0] = renderer.canvas.width;
+        uniforms.uViewPixels[1] = renderer.canvas.height;
+        uniforms.uFlipY = false; // TODO was !renderer.framebuffer.current;
         uniforms.uSampler = LayerFinder._instance.diffuseTexture;
         uniforms.uNormalSampler = LayerFinder._instance.normalTexture;
         uniforms.uUseViewportQuad = this.useViewportQuad;
