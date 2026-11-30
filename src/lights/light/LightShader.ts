@@ -25,7 +25,7 @@ export interface LightShaderOptions
     /**
      * A flag to flip the Y-axis when using FBOs.
      *
-     * @default FALSE
+     * @default false
      */
     flipY?: boolean;
 
@@ -33,7 +33,7 @@ export interface LightShaderOptions
     /**
      * Flag for using the Viewport Quad.
      *
-     * @default FALSE
+     * @default false
      */
     useViewportQuad?: boolean;
 
