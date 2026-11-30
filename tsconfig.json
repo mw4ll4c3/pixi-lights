@@ -16,6 +16,7 @@
         "resolveJsonModule": true,
         "skipDefaultLibCheck": true,
         "forceConsistentCasingInFileNames": true,
+        "rootDir": "./src",
         "paths": {
             "~/*": ["./src/*"],
         },
