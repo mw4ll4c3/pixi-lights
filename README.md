@@ -1,3 +1,29 @@
+# Important
+
+This is an experimental, in-progress port of PixiJS Lights to PixiJS 8.x and you shouldn't expect much (yet?). It currently doesn't build (let alone run, let alone work as intended).
+
+For now, if you want to light a sprite, for now, I recommend taking a look at 3D PixiJS. You should be able to use normal-mapped billboards (but I have not confirmed this).
+
+## But why?
+
+I'm doing this mostly to re-familiarize myself with the fundamentals, and to expand my skills into TypeScript and WebGPU.
+
+But I'd also like to see the feature exist in a system more specifically designed for 2d. Moving to 3d, even with orthographic projection, is a very different beast, in concept and in practice. Consider, for instance, finely-tuned control over parallax. Sometimes "faking it" is the best way to get the desired result, and for many projects it is an *existing* solution.
+
+## History
+
+"Back in the day" -- circa the 2.x to 3.x transition -- I had rewritten and expanded Pixi-Lights to support sprite rotation and scaling, and then expanded from the basic Sprite implementation to properly support particles and MeshRope. In addition, there were also some shader tricks for a "good enough" hack to handle transparency, and and masking shenanigans to add non-disruptive support for unlit objects.
+
+This process was interrupted by the arrival of PixiJS 3.x, and it never made it off of my (long-since bricked) laptop.
+
+## Progress
+
+Currently, the Light classes and their shaders are being rewritten, to get the project to build (in progress).
+
+The existing PixiJS Lights, for Pixi JS 7.x, made use of the Pixi Layers module which has not been updated -- so I will probably gut that code and re-implement as a specific collection of FBOs.
+
+Fair warning: the original version ended up requiring extending / overriding a *lot* of the existing renderer, and I'm not sure yet how feasible that is.
+
 # PixiJS Lights
 
 [![Build CI](https://github.com/pixijs-userland/lights/actions/workflows/build.yml/badge.svg)](https://github.com/pixijs-userland/lights/actions/workflows/build.yml) [![npm version](https://badge.fury.io/js/@pixi%2Flights.svg)](https://badge.fury.io/js/@pixi%2Flights)
@@ -42,7 +68,7 @@ const light = new PointLight(0xffffff, 1);
 light.x = app.screen.width / 2;
 light.y = app.screen.height / 2;
 
-// Create a background container 
+// Create a background container
 const background = new Container();
 background.addChild(
     normals,
